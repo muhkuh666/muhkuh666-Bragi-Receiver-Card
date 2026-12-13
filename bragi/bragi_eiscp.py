@@ -23,7 +23,7 @@ import sys
 import time
 
 PORT = 60128
-VALID = re.compile(r"^[A-Z0-9]{3}[A-Za-z0-9+\-.]{0,40}$")
+VALID = re.compile(r"^[A-Z0-9]{3}[A-Za-z0-9+\-./]{0,40}$")
 
 
 def packet(cmd: str, unit: str = "1") -> bytes:
