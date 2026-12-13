@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.1.2";
+const BRAGI_VERSION = "2.2.0";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -71,7 +71,6 @@ const ALL_TABS = ["sources", "sound", "radio", "receiver", "info", "zone2", "ext
 const HDMI_OUTPUTS = ["no", "analog", "yes", "out", "out-sub", "sub", "hdbaset", "both", "up"];
 const NET_RE = /net|network|usb|bluetooth|\bbt\b|spotify|airplay|chromecast|cast|stream|online|music server|media server|dlna|tidal|deezer|amazon|tunein|internet radio/i;
 const TUNER_RE = /tuner|\bfm\b|\bam\b|dab/i;
-const CD_RE = /^cd\b|\bcd$|^cd$/i;
 
 const EIS_QUERY = ["PWR", "TFR", "SWL", "PMB", "MOT", "LTN", "SPA", "SPB", "DIM", "SLP", "FWV"];
 const EIS_TUNER = ["TUN", "PRS", "DSN"];
@@ -101,8 +100,6 @@ const I18N = {
     raw: "eISCP-Befehl senden", raw_ph: "z. B. TFRQSTN", send: "Senden", reply: "Antwort",
     zone2_name: "Zone 2", zone_on: "Zone 2 ein", zone_off: "Zone 2 aus", vol_preset: "Lautstärke-Preset",
     run_q: "{n} ausführen?",
-    cd_player: "CD-Player", cd_hint: "Steuerung über RI", cd_rew: "Zurückspulen", cd_ff: "Vorspulen",
-    cd_eject: "Schublade auf/zu", cd_disp: "Anzeige", cd_keypad: "Titelnummer", cd_power: "CD-Player ein/aus",
   },
   en: {
     on: "On", off: "Off", idle: "Idle", playing: "Playing", paused: "Paused", standby: "Standby", buffering: "Buffering",
@@ -126,8 +123,6 @@ const I18N = {
     raw: "Send eISCP command", raw_ph: "e.g. TFRQSTN", send: "Send", reply: "Reply",
     zone2_name: "Zone 2", zone_on: "Zone 2 on", zone_off: "Zone 2 off", vol_preset: "Volume preset",
     run_q: "Run {n}?",
-    cd_player: "CD player", cd_hint: "Controlled via RI", cd_rew: "Rewind", cd_ff: "Fast forward",
-    cd_eject: "Open/close tray", cd_disp: "Display", cd_keypad: "Track number", cd_power: "CD player on/off",
   },
 };
 
@@ -201,8 +196,6 @@ const BRAGI_DEFAULTS = {
   show_quickstart: true,
   show_hdmi: false,
   show_raw: true,
-  cd_player: "auto",
-  cd_name: "",
   compact: false,
   hold_repeat: true,
   eiscp_service: "shell_command.bragi_eiscp",
@@ -552,10 +545,6 @@ class BragiReceiverCard extends HTMLElement {
           if (/^(NTC|TUN|PRS)/.test(v)) setTimeout(() => this._eisRefresh(true), 1200);
         });
         break;
-      case "cd-keys":
-        this._ui.cdKeys = !this._ui.cdKeys;
-        this._rerender();
-        break;
       case "eis-refresh":
         this._eisRefresh(true);
         break;
@@ -674,48 +663,7 @@ class BragiReceiverCard extends HTMLElement {
     ${presets.length ? `<div class="vpresets">${presets.map((p) => `<button class="pill ${p === pct ? "active" : ""}" data-action="vol-set" data-value="${p}" data-entity="${esc(entity)}" title="${esc(this._t("vol_preset"))}">${p}%</button>`).join("")}</div>` : ""}`;
   }
 
-  _cdMode() {
-    const c = this._config;
-    if (!this._eisOn || c.cd_player === false || c.cd_player === "off") return false;
-    const st = this._st(c.entity);
-    const src = String(st?.attributes.source || "");
-    const list = Array.isArray(c.cd_sources) && c.cd_sources.length ? c.cd_sources.map((x) => String(x).toLowerCase()) : null;
-    return list ? list.includes(src.toLowerCase()) : CD_RE.test(src.trim());
-  }
-
-  _cdBlock() {
-    const c = this._config;
-    const b = (cmd, icon, title, cls = "") => this._btn("eis", icon, { value: `CCD${cmd}`, title, cls });
-    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+10"];
-    return `<div class="media">
-      <div class="art empty cd"><ha-icon icon="mdi:disc-player"></ha-icon></div>
-      <div class="meta">
-        <div class="title">${esc(c.cd_name || this._t("cd_player"))}</div>
-        <div class="sub">${esc(this._t("cd_hint"))}</div>
-      </div>
-      ${b("POWER", "mdi:power", this._t("cd_power"), "sm")}
-    </div>
-    <div class="transport">
-      ${b("SKIP.R", "mdi:skip-previous", this._t("prev"))}
-      ${b("REW", "mdi:rewind", this._t("cd_rew"), "sm")}
-      ${b("PLAY", "mdi:play", this._t("play"), "big")}
-      ${b("PAUSE", "mdi:pause", this._t("pause"))}
-      ${b("STOP", "mdi:stop", this._t("stop"))}
-      ${b("FF", "mdi:fast-forward", this._t("cd_ff"), "sm")}
-      ${b("SKIP.F", "mdi:skip-next", this._t("next"))}
-    </div>
-    <div class="transport">
-      ${b("OP/CL", "mdi:eject", this._t("cd_eject"), "sm")}
-      ${b("REPEAT", "mdi:repeat", this._t("repeat"), "sm")}
-      ${b("RANDOM", "mdi:shuffle-variant", this._t("shuffle"), "sm")}
-      ${b("DISP", "mdi:card-text-outline", this._t("cd_disp"), "sm")}
-      ${this._btn("cd-keys", "mdi:dialpad", { title: this._t("cd_keypad"), cls: "sm", active: this._ui.cdKeys })}
-    </div>
-    ${this._ui.cdKeys ? `<div class="keypad">${keys.map((k) => `<button class="pill" data-action="eis" data-value="CCD${k}">${k}</button>`).join("")}</div>` : ""}`;
-  }
-
   _mediaBlock() {
-    if (this._cdMode()) return this._cdBlock();
     const c = this._config;
     const mst = this._mediaSource();
     if (!mst) return "";
@@ -982,7 +930,7 @@ class BragiReceiverCard extends HTMLElement {
         ${tab ? `<div class="tab-body">${this._tabContent(tab, st)}</div>` : ""}`;
     }
 
-    const mst = st && this._isOn(st) && !this._cdMode() ? this._mediaSource() : null;
+    const mst = st && this._isOn(st) ? this._mediaSource() : null;
     const art = mst && (mst.attributes.entity_picture_local || mst.attributes.entity_picture);
     this.shadowRoot.innerHTML = `<style>${BragiReceiverCard.styles}</style>
       <ha-card style="${this._themeVars()}" class="${c.compact ? "compact" : ""}">
@@ -1043,9 +991,6 @@ class BragiReceiverCard extends HTMLElement {
       .progress .fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--a1), var(--a2)); }
       .progress.seek input { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; margin: 0; }
       .times { display: flex; justify-content: space-between; font-size: .75em; color: var(--mut); margin-top: 4px; font-variant-numeric: tabular-nums; }
-      .keypad { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
-      .keypad .pill { justify-content: center; padding: 8px 0; font-size: .95em; font-weight: 600; }
-      .art.cd { width: 64px; height: 64px; }
       .transport { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
 
       .vol { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 14px; background: var(--tile); border: 1px solid var(--line); }
@@ -1189,8 +1134,6 @@ class BragiReceiverCardEditor extends HTMLElement {
         eiscp_host: L("Receiver-IP für eISCP (optional)", "Receiver IP for eISCP (optional)"),
         eiscp_service: L("eISCP-Dienst", "eISCP service"),
         eiscp_refresh: L("eISCP-Aktualisierung (s)", "eISCP refresh (s)"),
-        cd_player: L("CD-Steuerung (über RI)", "CD control (via RI)"),
-        cd_name: L("Name des CD-Players", "CD player name"),
       };
       this._form.computeLabel = (s) => labels[s.name] || s.title || s.name;
       this._form.addEventListener("value-changed", (e) => {
@@ -1256,10 +1199,6 @@ class BragiReceiverCardEditor extends HTMLElement {
           { name: "eiscp_refresh", selector: { number: { min: 5, max: 600, mode: "box", unit_of_measurement: "s" } } },
         ] },
         { name: "show_raw", selector: { boolean: {} } },
-        { type: "grid", name: "", schema: [
-          { name: "cd_player", selector: { select: { mode: "dropdown", options: [opt("auto", "Automatisch bei Quelle CD", "Automatic on source CD"), opt("off", "Aus", "Off")] } } },
-          { name: "cd_name", selector: { text: {} } },
-        ] },
       ] },
     ];
   }

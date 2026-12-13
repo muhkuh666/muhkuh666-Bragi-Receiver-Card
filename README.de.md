@@ -29,7 +29,6 @@ Benannt nach Bragi, dem nordischen Gott der Dichtkunst und Musik. Teil der Karte
 - **Tuner**: Frequenz, Sendername, Frequenz ±, Preset ±
 - **Netzwerk-Wiedergabe ohne zweite Entität**: Titel/Künstler/Album, Zeit und Steuerung für NET / USB / Bluetooth
 - **eISCP-Befehlsfeld**: beliebige ISCP-Befehle senden und die Antwort sehen
-- **CD-Player über RI**: Play, Pause, Stopp, Titel vor/zurück, Spulen, Schublade auf/zu, Wiederholen, Zufall, Anzeige und Zifferntasten für einen Onkyo-CD-Player am RI-Kabel (ohne Titelanzeige, RI ist nur eine Richtung)
 - Firmware-Version unter *Info*
 
 Was der Receiver nicht unterstützt (Antwort `N/A`), wird automatisch ausgeblendet.

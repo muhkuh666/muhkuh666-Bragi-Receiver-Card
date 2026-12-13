@@ -29,7 +29,6 @@ Named after Bragi, the Norse god of poetry and music. Part of the card family wi
 - **Tuner** – frequency, station name, tune ±, preset ±
 - **Network playback without a second entity** – title/artist/album, time and transport for NET / USB / Bluetooth
 - **Raw eISCP command field** – send any ISCP command and see the reply
-- **CD player via RI** – play, pause, stop, skip, fast forward/rewind, open/close tray, repeat, random, display and track keypad for an Onkyo CD player connected with an RI cable (no track info – RI is one-way)
 - Firmware version in *Info*
 
 Controls the receiver doesn't support (reply `N/A`) are hidden automatically.
@@ -40,8 +39,6 @@ Controls the receiver doesn't support (reply `N/A`) are hidden automatically.
 - German & English, full visual editor
 
 ![Themes](themes.png)
-
-![CD player](cd.png)
 
 ## Installation
 
@@ -111,9 +108,6 @@ presets:
 | `eiscp_host` | – | Receiver IP (optionally `ip:port`) – enables eISCP features |
 | `eiscp_service` | `shell_command.bragi_eiscp` | Service that runs the helper |
 | `eiscp_refresh` | `30` | Seconds between refreshes while the card is visible |
-| `cd_player` | `auto` | `auto` shows CD controls when the source is CD (via eISCP/RI), `off` hides them |
-| `cd_name` | – | Name shown for the CD player, e.g. `Onkyo C-7030` |
-| `cd_sources` | – | Source names that count as CD (default: `CD`) |
 
 ## eISCP helper (advanced receiver control)
 
