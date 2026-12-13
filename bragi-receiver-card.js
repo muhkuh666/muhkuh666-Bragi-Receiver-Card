@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.0.4";
+const BRAGI_VERSION = "2.0.5";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {

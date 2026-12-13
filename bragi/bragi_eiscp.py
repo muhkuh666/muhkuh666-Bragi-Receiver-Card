@@ -66,7 +66,6 @@ def main() -> int:
         print(json.dumps({"error": "invalid command", "commands": bad}))
         return 2
 
-    wanted = {c[:3] for c in cmds}
     result = {}
     # only one helper talks to the receiver at a time (several cards/browsers may poll at once)
     lock = open("/tmp/bragi_eiscp.lock", "w")
@@ -97,25 +96,35 @@ def main() -> int:
 
     buf = b""
     with sock:
+        sock.settimeout(0.05)
+
+        def pump(timeout=0.5):
+            """Read and parse replies for up to timeout seconds."""
+            nonlocal buf
+            end = time.time() + timeout
+            while time.time() < end:
+                try:
+                    chunk = sock.recv(8192)
+                except socket.timeout:
+                    continue
+                if not chunk:
+                    return False
+                buf += chunk
+                msgs, buf = parse(buf)
+                for m in msgs:
+                    result[m[:3]] = m[3:]
+            return True
+
+        # one command after another - receivers drop commands that arrive too fast
         for cmd in cmds:
+            key = cmd[:3]
+            result.pop(key, None)
             sock.sendall(packet(cmd))
-            time.sleep(0.05)
-        sock.settimeout(0.15)
-        # replies for set commands are quick, queries may take a bit longer
-        deadline = time.time() + (2.5 if any(c.endswith("QSTN") for c in cmds) else 1.2)
-        while time.time() < deadline:
-            try:
-                chunk = sock.recv(8192)
-            except socket.timeout:
-                if wanted <= result.keys():
+            end = time.time() + (0.6 if cmd.endswith("QSTN") else 0.4)
+            while time.time() < end and key not in result:
+                if not pump(timeout=0.05):
                     break
-                continue
-            if not chunk:
-                break
-            buf += chunk
-            msgs, buf = parse(buf)
-            for m in msgs:
-                result[m[:3]] = m[3:]
+        pump(timeout=0.15)  # collect late replies
 
     print(json.dumps(result, ensure_ascii=False))
     return 0

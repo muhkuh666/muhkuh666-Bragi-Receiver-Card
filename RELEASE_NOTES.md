@@ -1,11 +1,11 @@
-## 🎵 Bragi Receiver Card v2.0.4
+## 🎵 Bragi Receiver Card v2.0.5
 
 ### 🇬🇧 English
-- Receiver tab: sections stack on narrow cards, so the bass/treble/subwoofer sliders get the full width and values no longer overflow
-- Sliders line up evenly
+- eISCP helper sends commands one after another and waits for each reply – receivers no longer drop commands that arrive too fast, so all supported settings show up reliably
+- **Update `bragi/bragi_eiscp.py` in `/config/bragi/` as well**
 
 ### 🇩🇪 Deutsch
-- Reiter „Receiver“: Bei schmalen Karten stehen die Bereiche untereinander – die Regler für Bass/Höhen/Subwoofer bekommen die volle Breite, Werte ragen nicht mehr über den Rand
-- Regler sind sauber untereinander ausgerichtet
+- eISCP-Helfer schickt Befehle nacheinander und wartet jeweils auf die Antwort – der Receiver verschluckt keine Befehle mehr, alle unterstützten Einstellungen erscheinen zuverlässig
+- **Auch `bragi/bragi_eiscp.py` in `/config/bragi/` aktualisieren**
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)
