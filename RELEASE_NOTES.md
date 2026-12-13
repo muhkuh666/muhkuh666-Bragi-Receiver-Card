@@ -1,15 +1,13 @@
-## 🎵 Bragi Receiver Card v2.1.0
+## 🎵 Bragi Receiver Card v2.1.1
 
 ### 🇬🇧 English
-- **New: CD player control via RI** – when the source is CD, the card shows controls for an Onkyo CD player connected with an RI cable (e.g. C-7030): play, pause, stop, previous/next, rewind/fast forward, open/close tray, repeat, random, display, track keypad and power. The receiver forwards the commands via RI (no track info – RI is one-way).
-- New options `cd_player` (`auto`/`off`), `cd_name`, `cd_sources`
-- eISCP helper accepts `/` (needed for `CCDOP/CL`)
-- **Update `bragi/bragi_eiscp.py` in `/config/bragi/` as well**
+- An empty reply from the receiver is treated as an error and retried automatically
+- Settings the receiver never answers (not supported by the model) are no longer queried again – faster refresh
+- Includes v2.1.0: CD player control via RI
 
 ### 🇩🇪 Deutsch
-- **Neu: CD-Player-Steuerung über RI** – bei Quelle CD zeigt die Karte die Steuerung für einen Onkyo-CD-Player am RI-Kabel (z. B. C-7030): Play, Pause, Stopp, Titel vor/zurück, Spulen, Schublade auf/zu, Wiederholen, Zufall, Anzeige, Zifferntasten und Ein/Aus. Der Receiver leitet die Befehle über RI weiter (ohne Titelanzeige – RI ist nur eine Richtung).
-- Neue Optionen `cd_player` (`auto`/`off`), `cd_name`, `cd_sources`
-- eISCP-Helfer akzeptiert `/` (für `CCDOP/CL`)
-- **Auch `bragi/bragi_eiscp.py` in `/config/bragi/` aktualisieren**
+- Eine leere Antwort des Receivers wird als Fehler erkannt und automatisch wiederholt
+- Einstellungen, die der Receiver nie beantwortet (vom Modell nicht unterstützt), werden nicht mehr abgefragt – schnellere Aktualisierung
+- Enthält v2.1.0: CD-Player-Steuerung über RI
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)

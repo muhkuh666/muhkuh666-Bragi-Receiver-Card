@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.1.0";
+const BRAGI_VERSION = "2.1.1";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -251,6 +251,7 @@ class BragiReceiverCard extends HTMLElement {
     if (!Array.isArray(c.volume_presets)) c.volume_presets = [];
     this._config = c;
     this._ui.tab = c.default_tab;
+    this._eis.unsupported = new Set();
     this._lastSig = null;
     if (this._hass) this._render();
   }
@@ -322,6 +323,7 @@ class BragiReceiverCard extends HTMLElement {
     const out = res?.response?.stdout ?? res?.response ?? "";
     let data;
     try { data = typeof out === "string" ? JSON.parse(out.trim() || "{}") : out; } catch (e) { throw new Error(String(out).slice(0, 120)); }
+    if (data && !data.error && commands.length && !Object.keys(data).length) throw new Error("no reply from receiver");
     if (data.error) throw new Error(String(data.error).includes(this._config.eiscp_host) ? data.error : `${data.error} [${this._config.eiscp_host}]`);
     return data;
   }
@@ -355,12 +357,17 @@ class BragiReceiverCard extends HTMLElement {
     if (!st || !this._isOn(st)) return;
     if (!force && Date.now() - this._eis.at < this._config.eiscp_refresh * 1000) return;
     const src = String(st.attributes.source || "");
-    const cmds = [...EIS_QUERY];
+    const skip = this._eis.unsupported || (this._eis.unsupported = new Set());
+    let cmds = [...EIS_QUERY];
     if (TUNER_RE.test(src)) cmds.push(...EIS_TUNER);
     if (NET_RE.test(src)) cmds.push(...EIS_NET);
+    cmds = cmds.filter((k) => k === "PWR" || !skip.has(k));
     this._eis.busy = true;
     this._eis.at = Date.now();
-    this._eisRun(cmds.map((c) => c + "QSTN"), { rerender: false }).finally(() => {
+    this._eisRun(cmds.map((c) => c + "QSTN"), { rerender: false }).then((data) => {
+      // remember commands the receiver never answers (unsupported) and skip them next time
+      if (data && Object.keys(data).length > 1) for (const k of cmds) if (!(k in data) && !["NTI", "NAT", "NAL", "NTM", "NST", "DSN", "TUN", "PRS"].includes(k)) skip.add(k);
+    }).finally(() => {
       this._eis.busy = false;
       this._eis.loaded = true;
       this._rerender();
