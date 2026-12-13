@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.3.0";
+const BRAGI_VERSION = "2.3.1";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -425,13 +425,18 @@ class BragiReceiverCard extends HTMLElement {
   _mediaSource() {
     const media = this._st(this._config.media_entity);
     const main = this._st(this._config.entity);
-    if (media && this._isOn(media) && (media.attributes.media_title || media.attributes.entity_picture)) return media;
+    const netSrc = NET_RE.test(String(main?.attributes.source || ""));
+    if (media && this._isOn(media) && (media.attributes.media_title || media.attributes.entity_picture) && (netSrc || ["playing", "paused", "buffering"].includes(media.state))) return media;
     return main;
   }
   _transportEntity() {
     const media = this._st(this._config.media_entity);
-    if (media && this._isOn(media) && (media.attributes.supported_features & (F.PLAY | F.PAUSE | F.NEXT_TRACK))) return media;
     const main = this._st(this._config.entity);
+    // the media entity (DLNA/Cast) can only play network content: offer its buttons only when it has
+    // something loaded or a network source is selected – otherwise e.g. "Play" on CD fails (UPnP 701)
+    const netSrc = NET_RE.test(String(main?.attributes.source || ""));
+    const busy = media && (["playing", "paused", "buffering"].includes(media.state) || !!media.attributes.media_title);
+    if (media && this._isOn(media) && (media.attributes.supported_features & (F.PLAY | F.PAUSE | F.NEXT_TRACK)) && (busy || netSrc)) return media;
     if (main && (main.attributes.supported_features & (F.PLAY | F.PAUSE | F.NEXT_TRACK))) return main;
     return null;
   }
