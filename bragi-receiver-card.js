@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.0.3";
+const BRAGI_VERSION = "2.0.4";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -1040,7 +1040,7 @@ class BragiReceiverCard extends HTMLElement {
       .freq b { font-size: 1.35em; color: var(--hi); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .freq span { font-size: .8em; color: var(--mut); }
 
-      .rcv, .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+      .rcv, .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
       .sec, .info-block, .raw { padding: 10px 12px; border-radius: 12px; background: var(--tile); border: 1px solid var(--line); }
       .info-h { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 8px; color: var(--hi); font-size: .92em; }
       .info-h ha-icon { --mdc-icon-size: 18px; color: var(--a1); }
@@ -1048,7 +1048,7 @@ class BragiReceiverCard extends HTMLElement {
       .row span { color: var(--mut); }
       .row b { font-weight: 600; text-align: right; }
 
-      .eis-row { display: grid; grid-template-columns: 112px 1fr 34px; align-items: center; gap: 6px; }
+      .eis-row { display: grid; grid-template-columns: 112px minmax(90px, 1fr) 40px; align-items: center; gap: 8px; }
       .eis-lbl { display: flex; align-items: center; gap: 6px; font-size: .86em; color: var(--mut); white-space: nowrap; }
       .eis-lbl ha-icon { --mdc-icon-size: 18px; }
       .eis-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--hi); }

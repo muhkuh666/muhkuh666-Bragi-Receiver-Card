@@ -1,13 +1,11 @@
-## 🎵 Bragi Receiver Card v2.0.3
+## 🎵 Bragi Receiver Card v2.0.4
 
 ### 🇬🇧 English
-- eISCP helper: only one connection to the receiver at a time, even when the card is open in several browsers/dashboards (many Onkyo models reject extra connections)
-- Error messages now show the receiver address that was used
-- **Update `bragi/bragi_eiscp.py` in `/config/bragi/` as well**
+- Receiver tab: sections stack on narrow cards, so the bass/treble/subwoofer sliders get the full width and values no longer overflow
+- Sliders line up evenly
 
 ### 🇩🇪 Deutsch
-- eISCP-Helfer: immer nur eine Verbindung zum Receiver gleichzeitig, auch wenn die Karte in mehreren Browsern/Dashboards offen ist (viele Onkyo-Modelle lehnen weitere Verbindungen ab)
-- Fehlermeldungen zeigen jetzt die verwendete Receiver-Adresse
-- **Auch `bragi/bragi_eiscp.py` in `/config/bragi/` aktualisieren**
+- Reiter „Receiver“: Bei schmalen Karten stehen die Bereiche untereinander – die Regler für Bass/Höhen/Subwoofer bekommen die volle Breite, Werte ragen nicht mehr über den Rand
+- Regler sind sauber untereinander ausgerichtet
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)
