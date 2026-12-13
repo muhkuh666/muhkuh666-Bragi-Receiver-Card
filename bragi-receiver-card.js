@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.0.0";
+const BRAGI_VERSION = "2.0.1";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -327,8 +327,16 @@ class BragiReceiverCard extends HTMLElement {
       this._eis.error = null;
       return data;
     } catch (e) {
-      this._eis.error = e.message || String(e);
-      return null;
+      // one silent retry – the receiver sometimes needs a moment after standby
+      try {
+        const data = await this._eis_(commands);
+        Object.assign(this._eis.values, data || {});
+        this._eis.error = null;
+        return data;
+      } catch (e2) {
+        this._eis.error = e2.message || String(e2);
+        return null;
+      }
     } finally {
       if (rerender) this._rerender();
     }
@@ -793,7 +801,7 @@ class BragiReceiverCard extends HTMLElement {
         parts.push(this._section(this._t("sleep") + (mins ? ` · ${this._t("sleep_left", { m: mins })}` : ""), "mdi:sleep", `<div class="seg">${opts.map(([m, code]) =>
           `<button class="${(m === 0 && !mins) || (m && m === mins) ? "active" : ""}" data-action="eis" data-value="SLP${code}">${m ? `${m}′` : esc(this._t("sleep_off"))}</button>`).join("")}</div>`));
       }
-      if (!parts.length) parts.push(`<div class="hint">${esc(this._t("unsupported"))}</div>`);
+      if (!parts.length && !this._eis.error) parts.push(`<div class="hint">${esc(this._t("unsupported"))}</div>`);
       return `<div class="rcv">${parts.join("")}</div>${this._eisError()}
         <div class="foot">${this._btn("eis-refresh", "mdi:refresh", { title: this._t("refresh"), cls: `sm ${this._eis.busy ? "spin" : ""}` })}</div>`;
     }

@@ -67,10 +67,16 @@ def main() -> int:
 
     wanted = {c[:3] for c in cmds}
     result = {}
-    try:
-        sock = socket.create_connection((host, port), timeout=3)
-    except OSError as err:
-        print(json.dumps({"error": f"connect failed: {err}"}))
+    sock, last = None, None
+    for attempt in range(3):  # receiver may be waking up or busy with another client
+        try:
+            sock = socket.create_connection((host, port), timeout=5)
+            break
+        except OSError as err:
+            last = err
+            time.sleep(0.8)
+    if sock is None:
+        print(json.dumps({"error": f"connect failed: {last}"}))
         return 1
 
     buf = b""
