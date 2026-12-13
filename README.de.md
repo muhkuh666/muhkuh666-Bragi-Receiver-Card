@@ -63,7 +63,7 @@ max_volume: 100
 volume_step: 2
 default_volume: 20
 volume_presets: [30, 40]
-eiscp_host: 192.168.1.50                    # optional – aktiviert den Reiter „Receiver“
+eiscp_host: 192.168.x.x                     # optional – IP DEINES Receivers, aktiviert den Reiter „Receiver“
 presets:
   - { number: 1, name: WDR 2 }
   - { number: 2, name: 1LIVE }
@@ -91,7 +91,7 @@ Die offizielle Integration bietet Ein/Aus, Lautstärke, Stumm, Quelle, Hörmodus
 
 Der Helfer nimmt nur gültige ISCP-Befehle an (Buchstaben, Ziffern, `+ - .`). Du kannst ihn im HA-Terminal testen:
 ```
-python3 /config/bragi/bragi_eiscp.py 192.168.1.50 TFRQSTN,DIMQSTN
+python3 /config/bragi/bragi_eiscp.py 192.168.x.x TFRQSTN,DIMQSTN
 ```
 
 ---

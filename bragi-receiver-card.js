@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.0.1";
+const BRAGI_VERSION = "2.0.2";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -1132,6 +1132,8 @@ class BragiReceiverCardEditor extends HTMLElement {
       this._form.addEventListener("value-changed", (e) => {
         const cfg = { ...this._config, ...e.detail.value };
         for (const k of ["media_entity", "zone2_entity", "accent_color", "accent_color_2", "name", "eiscp_host"]) if (!cfg[k] || (Array.isArray(cfg[k]) && !cfg[k].length)) delete cfg[k];
+        // keep the YAML short: drop values that equal the defaults
+        for (const [k, d] of Object.entries(BRAGI_DEFAULTS)) if (k in cfg && JSON.stringify(cfg[k]) === JSON.stringify(d)) delete cfg[k];
         this._config = cfg;
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));
       });
