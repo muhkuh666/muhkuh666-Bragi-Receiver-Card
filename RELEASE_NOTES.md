@@ -1,13 +1,13 @@
-## 🎵 Bragi Receiver Card v2.0.2
+## 🎵 Bragi Receiver Card v2.0.3
 
 ### 🇬🇧 English
-- Visual editor no longer writes all default values into the YAML – configs stay short
-- README: example receiver IP replaced by a placeholder (`192.168.x.x`) so it isn't copied by accident
-- Includes v2.0.1: eISCP helper retries the connection up to 3 times
+- eISCP helper: only one connection to the receiver at a time, even when the card is open in several browsers/dashboards (many Onkyo models reject extra connections)
+- Error messages now show the receiver address that was used
+- **Update `bragi/bragi_eiscp.py` in `/config/bragi/` as well**
 
 ### 🇩🇪 Deutsch
-- Der grafische Editor schreibt keine Standardwerte mehr ins YAML – die Konfiguration bleibt kurz
-- README: Beispiel-IP durch Platzhalter (`192.168.x.x`) ersetzt, damit sie nicht versehentlich übernommen wird
-- Enthält v2.0.1: eISCP-Helfer versucht die Verbindung bis zu dreimal
+- eISCP-Helfer: immer nur eine Verbindung zum Receiver gleichzeitig, auch wenn die Karte in mehreren Browsern/Dashboards offen ist (viele Onkyo-Modelle lehnen weitere Verbindungen ab)
+- Fehlermeldungen zeigen jetzt die verwendete Receiver-Adresse
+- **Auch `bragi/bragi_eiscp.py` in `/config/bragi/` aktualisieren**
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)

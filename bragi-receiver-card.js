@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.0.2";
+const BRAGI_VERSION = "2.0.3";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -315,7 +315,7 @@ class BragiReceiverCard extends HTMLElement {
     const out = res?.response?.stdout ?? res?.response ?? "";
     let data;
     try { data = typeof out === "string" ? JSON.parse(out.trim() || "{}") : out; } catch (e) { throw new Error(String(out).slice(0, 120)); }
-    if (data.error) throw new Error(data.error);
+    if (data.error) throw new Error(String(data.error).includes(this._config.eiscp_host) ? data.error : `${data.error} [${this._config.eiscp_host}]`);
     return data;
   }
 

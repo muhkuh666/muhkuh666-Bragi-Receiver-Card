@@ -14,6 +14,7 @@ Prints a JSON object with the latest reply per command group, e.g.
 
 MIT (c) muhkuh666
 """
+import fcntl
 import json
 import re
 import socket
@@ -67,6 +68,21 @@ def main() -> int:
 
     wanted = {c[:3] for c in cmds}
     result = {}
+    # only one helper talks to the receiver at a time (several cards/browsers may poll at once)
+    lock = open("/tmp/bragi_eiscp.lock", "w")
+    try:
+        deadline_lock = time.time() + 20
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.time() > deadline_lock:
+                    break
+                time.sleep(0.1)
+    except Exception:
+        pass
+
     sock, last = None, None
     for attempt in range(3):  # receiver may be waking up or busy with another client
         try:
@@ -76,7 +92,7 @@ def main() -> int:
             last = err
             time.sleep(0.8)
     if sock is None:
-        print(json.dumps({"error": f"connect failed: {last}"}))
+        print(json.dumps({"error": f"connect failed ({host}:{port}): {last}"}))
         return 1
 
     buf = b""
