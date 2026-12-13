@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Bragi eISCP helper - sends ISCP commands to Onkyo / Integra / Pioneer receivers.
+
+Used by the Bragi Receiver Card through a Home Assistant shell_command:
+
+    python3 /config/bragi/bragi_eiscp.py <host[:port]> <CMD>[,<CMD>...]
+
+Examples:
+    python3 bragi_eiscp.py 192.168.1.50 TFRQSTN,DIMQSTN
+    python3 bragi_eiscp.py 192.168.1.50 SLP1E
+
+Prints a JSON object with the latest reply per command group, e.g.
+    {"TFR": "B+2T00", "DIM": "00"}
+
+MIT (c) muhkuh666
+"""
+import json
+import re
+import socket
+import struct
+import sys
+import time
+
+PORT = 60128
+VALID = re.compile(r"^[A-Z0-9]{3}[A-Za-z0-9+\-.]{0,40}$")
+
+
+def packet(cmd: str, unit: str = "1") -> bytes:
+    data = f"!{unit}{cmd}\r".encode("ascii")
+    return b"ISCP" + struct.pack(">IIB3x", 16, len(data), 1) + data
+
+
+def parse(buf: bytes):
+    """Split a byte buffer into ISCP messages. Returns (messages, rest)."""
+    out = []
+    while len(buf) >= 16:
+        if buf[:4] != b"ISCP":
+            i = buf.find(b"ISCP", 1)
+            if i < 0:
+                return out, b""
+            buf = buf[i:]
+            continue
+        hsize, dsize = struct.unpack(">II", buf[4:12])
+        if len(buf) < hsize + dsize:
+            break
+        payload = buf[hsize:hsize + dsize]
+        buf = buf[hsize + dsize:]
+        msg = payload.decode("utf-8", "replace").rstrip("\x1a\r\n\x00")
+        if msg.startswith("!") and len(msg) >= 5:
+            out.append(msg[2:])
+    return out, buf
+
+
+def main() -> int:
+    if len(sys.argv) < 3:
+        print(json.dumps({"error": "usage: bragi_eiscp.py host[:port] CMD[,CMD...]"}))
+        return 2
+    host, port = sys.argv[1], PORT
+    if host.count(":") == 1:
+        host, p = host.split(":")
+        port = int(p)
+    cmds = [c.strip() for a in sys.argv[2:] for c in a.split(",") if c.strip()]
+    bad = [c for c in cmds if not VALID.match(c)]
+    if bad:
+        print(json.dumps({"error": "invalid command", "commands": bad}))
+        return 2
+
+    wanted = {c[:3] for c in cmds}
+    result = {}
+    try:
+        sock = socket.create_connection((host, port), timeout=3)
+    except OSError as err:
+        print(json.dumps({"error": f"connect failed: {err}"}))
+        return 1
+
+    buf = b""
+    with sock:
+        for cmd in cmds:
+            sock.sendall(packet(cmd))
+            time.sleep(0.05)
+        sock.settimeout(0.15)
+        # replies for set commands are quick, queries may take a bit longer
+        deadline = time.time() + (2.5 if any(c.endswith("QSTN") for c in cmds) else 1.2)
+        while time.time() < deadline:
+            try:
+                chunk = sock.recv(8192)
+            except socket.timeout:
+                if wanted <= result.keys():
+                    break
+                continue
+            if not chunk:
+                break
+            buf += chunk
+            msgs, buf = parse(buf)
+            for m in msgs:
+                result[m[:3]] = m[3:]
+
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

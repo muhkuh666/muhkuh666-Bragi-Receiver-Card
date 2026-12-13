@@ -1,0 +1,14 @@
+# Bragi Receiver Card – eISCP helper for Home Assistant
+#
+# 1. Copy bragi_eiscp.py to /config/bragi/bragi_eiscp.py
+# 2. Copy this file to /config/packages/bragi.yaml
+#    (packages must be enabled in configuration.yaml:
+#       homeassistant:
+#         packages: !include_dir_named packages )
+#    – or paste the shell_command block into configuration.yaml.
+# 3. Restart Home Assistant.
+#
+# The card calls:  shell_command.bragi_eiscp  with  host  and  commands.
+
+shell_command:
+  bragi_eiscp: "python3 /config/bragi/bragi_eiscp.py {{ host }} {{ commands }}"
