@@ -1,11 +1,11 @@
-## 🎵 Bragi Receiver Card v2.2.0
+## 🎵 Bragi Receiver Card v2.3.0 – colour schemes
 
 ### 🇬🇧 English
-- CD player control via RI removed again – the Onkyo TX-8150 accepts the network command but does not forward it to the CD player via RI, so the buttons had no effect
-- Options `cd_player`, `cd_name`, `cd_sources` removed
+- New designs from the card family: **Inferno, Muspelheim, Frost (blue)** (`inferno`, `muspel`, `glacier`) – now all 11 colour schemes of the family are available
+- Existing configurations look exactly as before
 
 ### 🇩🇪 Deutsch
-- CD-Player-Steuerung über RI wieder entfernt – der Onkyo TX-8150 nimmt den Netzwerkbefehl an, leitet ihn aber nicht per RI an den CD-Player weiter, die Tasten waren daher wirkungslos
-- Optionen `cd_player`, `cd_name`, `cd_sources` entfernt
+- Neue Designs aus der Kartenfamilie: **Inferno, Muspelheim, Frost (blau)** (`inferno`, `muspel`, `glacier`) – damit stehen alle 11 Farbschemata der Familie zur Wahl
+- Bestehende Konfigurationen sehen unverändert aus
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)

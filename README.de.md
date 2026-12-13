@@ -34,7 +34,7 @@ Benannt nach Bragi, dem nordischen Gott der Dichtkunst und Musik. Teil der Karte
 Was der Receiver nicht unterstützt (Antwort `N/A`), wird automatisch ausgeblendet.
 
 **Aussehen**
-- Designs: **Bragi Gold**, Nordlicht, Glut, Frost (hell), Midnight, **Automatisch (HA-Theme)**, Dunkel und Hell. Es sind dieselben Farbpaletten wie bei den anderen Karten der Familie.
+- Designs: **Bragi Gold**, Nordlicht, Glut, Inferno, Muspelheim, Frost (hell), Frost (blau), Midnight, **Automatisch (HA-Theme)**, Dunkel und Hell. Es sind dieselben Farbpaletten wie bei den anderen Karten der Familie.
 - Optionale Akzentfarben, Cover als unscharfer Hintergrund, Kompaktmodus
 - Deutsch & Englisch, vollständiger grafischer Editor
 

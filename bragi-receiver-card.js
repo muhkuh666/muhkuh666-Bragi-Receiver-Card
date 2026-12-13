@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.2.0";
+const BRAGI_VERSION = "2.3.0";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -42,6 +42,21 @@ const BRAGI_THEMES = {
     a1: "#ff5a36", a2: "#c2183a", hi: "#ffe0c2", line: "rgba(255,120,90,.14)", tile: "rgba(255,255,255,.045)", sec: "rgba(0,0,0,.2)",
     glow: "rgba(255,80,40,.28)", ok: "#9be59b", warn: "#ffcf6a", bad: "#ffb0a0", border: "rgba(255,90,54,.2)",
     on: "#fff", field: "#2a0f0a", cs: "dark", art: ".3",
+  },  inferno: {
+    bg: "radial-gradient(120% 70% at 50% 0%,#3d0a18 0%,#1a040b 48%,#100206 100%)", fg: "#ffe8ee", mut: "rgba(255,210,222,.6)",
+    a1: "#ff2d55", a2: "#ff9f0a", hi: "#ffe0e8", line: "rgba(255,90,120,.14)", tile: "rgba(255,255,255,.045)", sec: "rgba(0,0,0,.2)",
+    glow: "rgba(255,45,85,.26)", ok: "#9be59b", warn: "#ffcf6a", bad: "#ffb0a0", border: "rgba(255,45,85,.2)",
+    on: "#fff", field: "#26070f", cs: "dark", art: ".3",
+  },  muspel: {
+    bg: "radial-gradient(120% 70% at 50% 0%,#33220a 0%,#170f05 48%,#0b0702 100%)", fg: "#fff4dc", mut: "rgba(255,236,200,.6)",
+    a1: "#ff7a00", a2: "#ffd60a", hi: "#fff2c8", line: "rgba(255,180,60,.14)", tile: "rgba(255,255,255,.045)", sec: "rgba(0,0,0,.2)",
+    glow: "rgba(255,140,0,.28)", ok: "#9be59b", warn: "#ffcf6a", bad: "#ffb0a0", border: "rgba(255,122,0,.2)",
+    on: "#170f05", field: "#22170a", cs: "dark", art: ".3",
+  },  glacier: {
+    bg: "radial-gradient(120% 70% at 50% 0%,#0c2d47 0%,#06192a 48%,#020a12 100%)", fg: "#e6f6ff", mut: "rgba(200,235,255,.6)",
+    a1: "#4fc3f7", a2: "#0288d1", hi: "#e0f6ff", line: "rgba(80,190,255,.14)", tile: "rgba(255,255,255,.045)", sec: "rgba(0,0,0,.2)",
+    glow: "rgba(79,195,247,.24)", ok: "#9be59b", warn: "#ffcf6a", bad: "#ffb0a0", border: "rgba(79,195,247,.2)",
+    on: "#06192a", field: "#0c2438", cs: "dark", art: ".3",
   },
   frost: {
     bg: "linear-gradient(180deg,#ffffff 0%,#eef5fb 55%,#e3edf6 100%)", fg: "#1b2a38", mut: "rgba(27,42,56,.58)",
@@ -1161,7 +1176,8 @@ class BragiReceiverCardEditor extends HTMLElement {
         { type: "grid", name: "", schema: [
           { name: "theme", selector: { select: { mode: "dropdown", options: [
             opt("gold", "Bragi Gold", "Bragi Gold"), opt("aurora", "Nordlicht", "Aurora"), opt("ember", "Glut", "Ember"),
-            opt("frost", "Frost (hell)", "Frost (light)"), opt("midnight", "Midnight (schlicht)", "Midnight (minimal)"),
+            opt("inferno", "Inferno", "Inferno"), opt("muspel", "Muspelheim", "Muspelheim"),
+            opt("frost", "Frost (hell)", "Frost (light)"), opt("glacier", "Frost (blau)", "Frost (blue)"), opt("midnight", "Midnight (schlicht)", "Midnight (minimal)"),
             opt("auto", "Automatisch (HA-Theme)", "Automatic (HA theme)"), opt("dark", "Dunkel", "Dark"), opt("light", "Hell", "Light"),
           ] } } },
           { name: "language", selector: { select: { mode: "dropdown", options: [opt("auto", "Automatisch", "Automatic"), { value: "de", label: "Deutsch" }, { value: "en", label: "English" }] } } },

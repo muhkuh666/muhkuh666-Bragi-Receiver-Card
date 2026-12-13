@@ -34,7 +34,7 @@ Named after Bragi, the Norse god of poetry and music. Part of the card family wi
 Controls the receiver doesn't support (reply `N/A`) are hidden automatically.
 
 **Look & feel**
-- Themes: **Bragi Gold**, Aurora, Ember, Frost (light), Midnight, **Automatic (HA theme)**, Dark, Light. These are the same palettes as the rest of the card family.
+- Themes: **Bragi Gold**, Aurora, Ember, Inferno, Muspelheim, Frost (light), Frost (blue), Midnight, **Automatic (HA theme)**, Dark, Light. These are the same palettes as the rest of the card family.
 - Optional accent colours, artwork as blurred background, compact mode
 - German & English, full visual editor
 
@@ -85,7 +85,7 @@ presets:
 | `media_entity` | – | second media_player for artwork, title and transport |
 | `zone2_entity` | – | media_player of zone 2 |
 | `name` | friendly name | Title |
-| `theme` | `gold` | `gold`, `aurora`, `ember`, `frost`, `midnight`, `auto` (HA theme), `dark`, `light` |
+| `theme` | `gold` | `gold`, `aurora`, `ember`, `inferno`, `muspel`, `frost`, `glacier` (blue frost), `midnight`, `auto` (HA theme), `dark`, `light` |
 | `accent_color`, `accent_color_2` | – | Override accent colours (`[r, g, b]` or CSS colour) |
 | `language` | `auto` | `auto`, `de`, `en` |
 | `min_volume` / `max_volume` | `0` / `100` | Slider limits in % |
