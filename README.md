@@ -107,7 +107,7 @@ presets:
 | `compact` | `false` | Compact layout |
 | `eiscp_host` | – | Receiver IP (optionally `ip:port`) – enables eISCP features |
 | `eiscp_service` | `shell_command.bragi_eiscp` | Service that runs the helper |
-| `eiscp_refresh` | `30` | Seconds between refreshes while the card is visible |
+| `eiscp_refresh` | `60` | Seconds between refreshes while the card is visible |
 
 ## eISCP helper (advanced receiver control)
 

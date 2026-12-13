@@ -1,11 +1,17 @@
-## 🎵 Bragi Receiver Card v2.3.1
+## 🎵 Bragi Receiver Card v2.3.2
 
 ### 🇬🇧 English
-- Fix: play/pause/skip buttons of the media entity (DLNA/Cast) are only shown when it has something loaded or a network source is selected. Before, pressing Play on e.g. source CD failed with "UPnP error 701 (Transition not available)".
-- Artwork/title of the media entity are only used for network sources or while it is playing
+- Fix: no more refresh loop. Short "unavailable" blips of the Onkyo entity (e.g. while the integration reconnects) no longer trigger an eISCP refresh, which could knock the integration off again and make the card flicker between "unreachable" and normal
+- Short outages up to 10 s are bridged – the card keeps showing the last state
+- Fix: settings are only marked as "not supported" after they were missing in 3 complete replies in a row (before, one partial reply could hide bass/treble, speakers, display and sleep)
+- The ↻ button in the Receiver tab re-checks all settings
+- Default `eiscp_refresh` is now 60 s
 
 ### 🇩🇪 Deutsch
-- Fix: Die Wiedergabe-Tasten der Medien-Entität (DLNA/Cast) erscheinen nur noch, wenn dort etwas geladen ist oder eine Netzwerkquelle gewählt ist. Vorher schlug z. B. Play bei Quelle CD mit „UPnP error 701 (Transition not available)“ fehl.
-- Cover/Titel der Medien-Entität werden nur noch bei Netzwerkquellen oder laufender Wiedergabe verwendet
+- Fix: keine Abfrage-Schleife mehr. Kurze „nicht verfügbar“-Aussetzer der Onkyo-Entität (z. B. beim Neuverbinden der Integration) lösen keine eISCP-Abfrage mehr aus, die die Integration erneut trennen und die Karte zwischen „nicht erreichbar“ und normal flackern lassen konnte
+- Aussetzer bis 10 s werden überbrückt – die Karte zeigt weiter den letzten Stand
+- Fix: Einstellungen gelten erst als „nicht unterstützt“, wenn sie in 3 vollständigen Antworten hintereinander fehlen (vorher konnte eine einzige unvollständige Antwort Bass/Höhen, Lautsprecher, Display und Sleep ausblenden)
+- Der ↻-Knopf im Reiter „Receiver“ prüft alle Einstellungen neu
+- Standard für `eiscp_refresh` ist jetzt 60 s
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)

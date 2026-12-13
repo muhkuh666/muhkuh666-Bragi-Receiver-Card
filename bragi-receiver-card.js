@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.3.1";
+const BRAGI_VERSION = "2.3.2";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -214,7 +214,7 @@ const BRAGI_DEFAULTS = {
   compact: false,
   hold_repeat: true,
   eiscp_service: "shell_command.bragi_eiscp",
-  eiscp_refresh: 30,
+  eiscp_refresh: 60,
 };
 
 class BragiReceiverCard extends HTMLElement {
@@ -254,12 +254,13 @@ class BragiReceiverCard extends HTMLElement {
     if (c.max_volume <= c.min_volume) c.max_volume = c.min_volume + 1;
     c.volume_step = num(config.volume_step, 2);
     c.default_volume = config.default_volume === undefined && config.volume !== undefined ? num(config.volume, null) : num(config.default_volume, 20);
-    c.eiscp_refresh = num(config.eiscp_refresh, 30);
+    c.eiscp_refresh = num(config.eiscp_refresh, 60);
     if (!Array.isArray(c.tabs) || !c.tabs.length) c.tabs = ALL_TABS;
     if (!Array.isArray(c.volume_presets)) c.volume_presets = [];
     this._config = c;
     this._ui.tab = c.default_tab;
     this._eis.unsupported = new Set();
+    this._eis.miss = {};
     this._lastSig = null;
     if (this._hass) this._render();
   }
@@ -272,6 +273,7 @@ class BragiReceiverCard extends HTMLElement {
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    clearTimeout(this._graceTimer);
     this._stopRepeat();
   }
 
@@ -281,11 +283,24 @@ class BragiReceiverCard extends HTMLElement {
     if (!this._config) return;
     const c = this._config;
     const sig = [c.entity, c.media_entity, c.zone2_entity].map((e) => (e ? hass.states[e] : null));
+    const main = sig[0];
+    // bridge short "unavailable" blips (e.g. the integration reconnecting) – keep showing the last good state
+    if (main && main.state !== "unavailable") this._goodAt = Date.now();
+    else if (main && this._goodAt && Date.now() - this._goodAt < 10000) {
+      clearTimeout(this._graceTimer);
+      this._graceTimer = setTimeout(() => this._rerender(), 10500 - (Date.now() - this._goodAt));
+      return;
+    }
     const changed = !this._lastSig || sig.some((s, i) => s !== this._lastSig[i]);
-    if (first || changed) {
-      const prevMain = this._lastSig?.[0];
-      // power or source change -> refresh receiver details
-      if (prevMain && sig[0] && (prevMain.state !== sig[0].state || prevMain.attributes.source !== sig[0].attributes.source)) this._eisRefresh(true);
+    if (!first && changed) {
+      const prev = this._lastSig?.[0];
+      // real power or source change -> refresh receiver details (ignore unavailable flaps, max every 20 s)
+      const ok = (x) => x && !["unavailable", "unknown"].includes(x.state);
+      if (ok(prev) && ok(main) && (prev.state !== main.state || prev.attributes.source !== main.attributes.source)
+        && Date.now() - (this._eis.forcedAt || 0) > 20000) {
+        this._eis.forcedAt = Date.now();
+        setTimeout(() => this._eisRefresh(true), 1500);
+      }
     }
     if (!changed || this._ui.dragging) return;
     this._lastSig = sig;
@@ -374,7 +389,17 @@ class BragiReceiverCard extends HTMLElement {
     this._eis.at = Date.now();
     this._eisRun(cmds.map((c) => c + "QSTN"), { rerender: false }).then((data) => {
       // remember commands the receiver never answers (unsupported) and skip them next time
-      if (data && Object.keys(data).length > 1) for (const k of cmds) if (!(k in data) && !["NTI", "NAT", "NAL", "NTM", "NST", "DSN", "TUN", "PRS"].includes(k)) skip.add(k);
+      // only a reply that answered most queries counts; a command missing in 3 such replies in a row is unsupported
+      const answered = data ? cmds.filter((k) => k in data).length : 0;
+      if (answered >= Math.ceil(cmds.length / 2)) {
+        const miss = this._eis.miss || (this._eis.miss = {});
+        for (const k of cmds) {
+          if (k in data) { miss[k] = 0; continue; }
+          if (["PWR", "NTI", "NAT", "NAL", "NTM", "NST", "DSN", "TUN", "PRS"].includes(k)) continue;
+          miss[k] = (miss[k] || 0) + 1;
+          if (miss[k] >= 3) skip.add(k);
+        }
+      }
     }).finally(() => {
       this._eis.busy = false;
       this._eis.loaded = true;
@@ -566,6 +591,8 @@ class BragiReceiverCard extends HTMLElement {
         });
         break;
       case "eis-refresh":
+        this._eis.unsupported = new Set();
+        this._eis.miss = {};
         this._eisRefresh(true);
         break;
       case "raw-send":
