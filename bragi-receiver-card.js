@@ -7,7 +7,7 @@
  * MIT © muhkuh666 – https://github.com/muhkuh666/muhkuh666-Bragi-Receiver-Card
  */
 
-const BRAGI_VERSION = "2.3.2";
+const BRAGI_VERSION = "2.3.3";
 
 /* ---------- MediaPlayerEntityFeature ---------- */
 const F = {
@@ -534,6 +534,7 @@ class BragiReceiverCard extends HTMLElement {
     const next = Math.min(c.max_volume, Math.max(c.min_volume, base + dir * c.volume_step));
     if (r) r.local = next;
     const lbl = this.shadowRoot.querySelector(`[data-vol-label="${CSS.escape(entity)}"]`);
+    this._ui.touched = true;
     if (lbl) lbl.textContent = `${next}%`;
     this._setVolPct(entity, next);
   }
@@ -626,6 +627,7 @@ class BragiReceiverCard extends HTMLElement {
 
   _onInput(e) {
     const el = e.target;
+    this._ui.touched = true;
     if (el.matches("input[type=range][data-vol]")) {
       const lbl = this.shadowRoot.querySelector(`[data-vol-label="${CSS.escape(el.dataset.vol)}"]`);
       if (lbl) lbl.textContent = `${el.value}%`;
@@ -645,6 +647,7 @@ class BragiReceiverCard extends HTMLElement {
 
   _onChange(e) {
     const el = e.target;
+    this._ui.touched = true;
     this._ui.dragging = false;
     if (el.matches("input[type=range][data-vol]")) {
       this._setVolPct(el.dataset.vol, Number(el.value));
@@ -979,11 +982,20 @@ class BragiReceiverCard extends HTMLElement {
 
     const mst = st && this._isOn(st) ? this._mediaSource() : null;
     const art = mst && (mst.attributes.entity_picture_local || mst.attributes.entity_picture);
-    this.shadowRoot.innerHTML = `<style>${BragiReceiverCard.styles}</style>
+    const html = `<style>${BragiReceiverCard.styles}</style>
       <ha-card style="${this._themeVars()}" class="${c.compact ? "compact" : ""}">
         ${c.show_artwork_background && art ? `<div class="bg" style="background-image:url('${esc(art)}')"></div>` : ""}
         <div class="wrap ${st && this._isOn(st) ? "is-on" : "is-off"}">${body}</div>
       </ha-card>`;
+    // nothing visible changed (e.g. after a routine receiver query) -> leave the page alone, no flicker
+    // a control that was moved by hand always needs a rebuild, its position is not part of the HTML
+    if (html === this._html && !this._ui.touched) return;
+    this._html = html;
+    this._ui.touched = false;
+    this.shadowRoot.innerHTML = html;
+    const tabNow = this.shadowRoot.querySelector(".tab.active")?.dataset.value || "";
+    if (tabNow !== this._shownTab) this.shadowRoot.querySelector(".tab-body")?.classList.add("in"); // fade only when switching tabs
+    this._shownTab = tabNow;
     if (rawFocus) {
       const inp = this.shadowRoot.querySelector("input[data-raw]");
       if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
@@ -1072,7 +1084,7 @@ class BragiReceiverCard extends HTMLElement {
       .tabs.dense .tab { padding: 9px 8px; }
       .tab.active { color: var(--hi); border-bottom-color: var(--a1); font-weight: 600; }
       .tab.active ha-icon { color: var(--a1); }
-      .tab-body { animation: fade .2s ease; }
+      .tab-body.in { animation: fade .2s ease; }
       @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
       .section-h { font-size: .78em; text-transform: uppercase; letter-spacing: .07em; color: var(--mut); }
@@ -1136,7 +1148,7 @@ class BragiReceiverCard extends HTMLElement {
       .warn.small { font-size: .8em; margin-top: 8px; }
       .spin, .spin ha-icon { animation: spin 1s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .tab-body, .spin, .spin ha-icon { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .tab-body.in, .spin, .spin ha-icon { animation: none; } }
     `;
   }
 }

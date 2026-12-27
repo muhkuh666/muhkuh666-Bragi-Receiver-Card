@@ -1,17 +1,11 @@
-## 🎵 Bragi Receiver Card v2.3.2
+## 🎵 Bragi Receiver Card v2.3.3
 
 ### 🇬🇧 English
-- Fix: no more refresh loop. Short "unavailable" blips of the Onkyo entity (e.g. while the integration reconnects) no longer trigger an eISCP refresh, which could knock the integration off again and make the card flicker between "unreachable" and normal
-- Short outages up to 10 s are bridged – the card keeps showing the last state
-- Fix: settings are only marked as "not supported" after they were missing in 3 complete replies in a row (before, one partial reply could hide bass/treble, speakers, display and sleep)
-- The ↻ button in the Receiver tab re-checks all settings
-- Default `eiscp_refresh` is now 60 s
+- Fix: the card no longer flickers after every receiver query. It is only rebuilt when something visible has changed
+- The fade-in effect now only plays when you switch tabs, not on every update
 
 ### 🇩🇪 Deutsch
-- Fix: keine Abfrage-Schleife mehr. Kurze „nicht verfügbar“-Aussetzer der Onkyo-Entität (z. B. beim Neuverbinden der Integration) lösen keine eISCP-Abfrage mehr aus, die die Integration erneut trennen und die Karte zwischen „nicht erreichbar“ und normal flackern lassen konnte
-- Aussetzer bis 10 s werden überbrückt – die Karte zeigt weiter den letzten Stand
-- Fix: Einstellungen gelten erst als „nicht unterstützt“, wenn sie in 3 vollständigen Antworten hintereinander fehlen (vorher konnte eine einzige unvollständige Antwort Bass/Höhen, Lautsprecher, Display und Sleep ausblenden)
-- Der ↻-Knopf im Reiter „Receiver“ prüft alle Einstellungen neu
-- Standard für `eiscp_refresh` ist jetzt 60 s
+- Fix: Die Karte flackert nicht mehr nach jeder Abfrage des Receivers. Sie wird nur noch neu aufgebaut, wenn sich etwas Sichtbares geändert hat
+- Der Einblend-Effekt läuft nur noch beim Wechsel der Reiter, nicht mehr bei jeder Aktualisierung
 
 ☕ Gefällt dir die Karte? / Like it? → [Buy me a coffee](https://buymeacoffee.com/muhkuh666)
